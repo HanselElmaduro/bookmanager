@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 define('BOOKMANAGER_VERCEL', true);
 
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
 header('Cache-Control: private, no-store');
 header('X-Content-Type-Options: nosniff');
 

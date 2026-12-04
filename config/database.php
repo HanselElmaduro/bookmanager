@@ -37,15 +37,19 @@ final class Database
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false,
-                PDO::MYSQL_ATTR_FOUND_ROWS => true,
+                (PHP_VERSION_ID >= 80400 ? Pdo\Mysql::ATTR_FOUND_ROWS : PDO::MYSQL_ATTR_FOUND_ROWS) => true,
             ];
 
             if (defined('BOOKMANAGER_VERCEL')) {
                 $caFile = openssl_get_cert_locations()['default_cert_file'];
-                $options[PDO::MYSQL_ATTR_SSL_CA] = is_readable($caFile)
+                $sslCa = PHP_VERSION_ID >= 80400 ? Pdo\Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA;
+                $verifyCert = PHP_VERSION_ID >= 80400
+                    ? Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT
+                    : PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT;
+                $options[$sslCa] = is_readable($caFile)
                     ? $caFile
                     : '/etc/pki/tls/certs/ca-bundle.crt';
-                $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+                $options[$verifyCert] = true;
             }
 
             $this->connection = new PDO($dsn, $this->settings['user'], $this->settings['password'], $options);
