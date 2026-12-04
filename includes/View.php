@@ -10,7 +10,9 @@ final class View
         $section = 'inicio';
         $base = '../../';
 
-        if (dirname($_SERVER['SCRIPT_FILENAME']) === dirname(__DIR__)) {
+        if (defined('BOOKMANAGER_VERCEL')) {
+            $base = '/';
+        } elseif (dirname($_SERVER['SCRIPT_FILENAME']) === dirname(__DIR__)) {
             $base = './';
         }
 

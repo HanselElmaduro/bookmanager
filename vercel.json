@@ -1,0 +1,15 @@
+{
+  "framework": null,
+  "functions": {
+    "api/bookmanager.php": {
+      "runtime": "vercel-php@0.9.0"
+    }
+  },
+  "buildCommand": "mkdir -p public && cp -R assets public/",
+  "outputDirectory": "public",
+  "routes": [
+    { "src": "^/(?:index\\.php)?$", "dest": "/api/bookmanager.php?bm_page=index.php" },
+    { "src": "^/(views/(?:tiendas|titulos)/(?:index|crear|editar|eliminar)\\.php)$", "dest": "/api/bookmanager.php?bm_page=$1" },
+    { "handle": "filesystem" }
+  ]
+}

@@ -29,8 +29,12 @@ final class CrudController
     public function index(): void
     {
         $isStore = $this->section === 'tiendas';
-        $message = $_SESSION['flash'][$this->section] ?? null;
-        unset($_SESSION['flash'][$this->section]);
+        $message = match (Http::takeFlash($this->section)) {
+            'created' => 'Registro creado correctamente.',
+            'updated' => 'Cambios guardados correctamente.',
+            'deleted' => 'Registro eliminado correctamente.',
+            default => null,
+        };
 
         View::render('listado', [
             'section' => $this->section,
@@ -105,7 +109,7 @@ final class CrudController
                 $this->missingRecord();
             }
 
-            $this->finish('Registro eliminado correctamente.');
+            $this->finish('deleted');
         }
 
         View::render('confirmacion', [
@@ -146,11 +150,11 @@ final class CrudController
                     $this->missingRecord();
                 }
 
-                $this->finish('Cambios guardados correctamente.');
+                $this->finish('updated');
             }
 
             $this->model->create($data);
-            $this->finish('Registro creado correctamente.');
+            $this->finish('created');
         } catch (PDOException $exception) {
             $driverCode = $exception->errorInfo[1] ?? null;
 
@@ -166,9 +170,9 @@ final class CrudController
         }
     }
 
-    private function finish(string $message): void
+    private function finish(string $status): void
     {
-        $_SESSION['flash'][$this->section] = $message;
+        Http::setFlash($this->section, $status);
         Http::redirect('index.php');
         exit;
     }

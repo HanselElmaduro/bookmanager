@@ -1,0 +1,4 @@
+.git
+.vercel
+config/database.local.php
+database/

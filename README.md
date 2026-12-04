@@ -30,6 +30,13 @@ Requisitos equivalentes para otros entornos: Apache 2.4, PHP 8.x con PDO MySQL y
 4. Sube `index.php`, `.htaccess` y las carpetas `assets`, `config`, `controllers`, `includes`, `models` y `views` dentro de `htdocs`, conservando los archivos `.htaccess` internos. La carpeta `database` se usa para importar desde phpMyAdmin.
 5. Abre el dominio público, comprueba el dashboard y prueba crear, editar y eliminar un registro de prueba en ambos módulos. Para el PDF final, toma capturas de la cuenta de hosting y de la importación, ocultando credenciales.
 
+## Despliegue en Vercel
+
+1. Importa este repositorio como un proyecto de tipo **Other**. La configuración de `vercel.json` usa PHP 8.5 y publica los recursos de la interfaz.
+2. Crea una base MySQL que acepte conexiones externas con TLS e importa `database/dblibreria.sql` en la base seleccionada.
+3. Define `BOOKMANAGER_DB_HOST`, `BOOKMANAGER_DB_PORT`, `BOOKMANAGER_DB_NAME`, `BOOKMANAGER_DB_USER` y `BOOKMANAGER_DB_PASSWORD` en las variables del entorno de destino en Vercel. Vuelve a desplegar después de guardarlas.
+4. Comprueba que carguen Inicio, Tiendas y Títulos. Crea, edita y elimina un registro de prueba en ambos módulos.
+
 ## Recursos
 
 - [SB Admin de Start Bootstrap](https://startbootstrap.com/template/sb-admin)

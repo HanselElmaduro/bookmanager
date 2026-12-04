@@ -11,12 +11,14 @@ require_once __DIR__ . '/View.php';
 require_once __DIR__ . '/../controllers/FormInput.php';
 require_once __DIR__ . '/../controllers/CrudController.php';
 
-session_start([
-    'use_strict_mode' => true,
-    'cookie_httponly' => true,
-    'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
-    'cookie_samesite' => 'Lax',
-]);
+if (!defined('BOOKMANAGER_VERCEL')) {
+    session_start([
+        'use_strict_mode' => true,
+        'cookie_httponly' => true,
+        'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'cookie_samesite' => 'Lax',
+    ]);
+}
 
 set_exception_handler(static function (Throwable $exception): void {
     error_log((string) $exception);

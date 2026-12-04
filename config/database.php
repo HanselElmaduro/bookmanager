@@ -11,6 +11,16 @@ final class Database
     {
         $local = __DIR__ . '/database.local.php';
         $this->settings = is_file($local) ? require $local : require __DIR__ . '/database.example.php';
+
+        if (defined('BOOKMANAGER_VERCEL')) {
+            $this->settings = [
+                'host' => (string) getenv('BOOKMANAGER_DB_HOST'),
+                'port' => (int) (getenv('BOOKMANAGER_DB_PORT') ?: 3306),
+                'name' => (string) getenv('BOOKMANAGER_DB_NAME'),
+                'user' => (string) getenv('BOOKMANAGER_DB_USER'),
+                'password' => (string) getenv('BOOKMANAGER_DB_PASSWORD'),
+            ];
+        }
     }
 
     public function connect(): PDO
@@ -23,12 +33,22 @@ final class Database
                 $this->settings['name']
             );
 
-            $this->connection = new PDO($dsn, $this->settings['user'], $this->settings['password'], [
+            $options = [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false,
                 PDO::MYSQL_ATTR_FOUND_ROWS => true,
-            ]);
+            ];
+
+            if (defined('BOOKMANAGER_VERCEL')) {
+                $caFile = openssl_get_cert_locations()['default_cert_file'];
+                $options[PDO::MYSQL_ATTR_SSL_CA] = is_readable($caFile)
+                    ? $caFile
+                    : '/etc/pki/tls/certs/ca-bundle.crt';
+                $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+            }
+
+            $this->connection = new PDO($dsn, $this->settings['user'], $this->settings['password'], $options);
         }
 
         return $this->connection;
